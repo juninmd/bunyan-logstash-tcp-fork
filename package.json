@@ -8,6 +8,9 @@
     "fast-safe-stringify": "^2.1.1"
   },
   "devDependencies": {
+    "chai": "6.3.0",
+    "sinon": "22.1.0",
+    "ts-node": "10.9.2",
     "typescript": "7.0.2"
   }
 }

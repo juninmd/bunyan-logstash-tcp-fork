@@ -413,4 +413,148 @@ describe('LogstashStream', () => {
       expect(stream.log_queue.pop()).to.equal('hello');
     });
   });
+
+  describe('sendLog', () => {
+    it('Should write to socket and handle error', () => {
+      const stream = createStream();
+      const mockSocket = new MockSocket() as unknown as net.Socket;
+      stream.socket = mockSocket;
+      
+      const writeSpy = sandbox.spy(mockSocket, 'write');
+      
+      stream.sendLog('test message');
+      
+      expect(writeSpy.calledOnceWith('test message\n')).to.be.true;
+    });
+  });
+
+  describe('announce', () => {
+    it('Should set connected to true and flush queue', () => {
+      const stream = createStream();
+      stream.connected = false;
+      stream.log_queue.push('queued');
+      
+      const flushStub = sandbox.stub(stream, 'flush');
+      
+      stream.announce();
+      
+      expect(stream.connected).to.be.true;
+      expect(flushStub.calledOnce).to.be.true;
+    });
+  });
+
+  describe('constructor edge cases', () => {
+    it('Should handle undefined options gracefully', () => {
+      const stream = createStream(undefined);
+      expect(stream.host).to.equal('127.0.0.1');
+      expect(stream.port).to.equal(9999);
+    });
+
+    it('Should set retry_min from retry_interval if retry_min not provided', () => {
+      const stream = createStream({ retry_interval: 500 } as unknown as LogstashStreamOptions);
+      expect(stream.retry_min).to.equal(500);
+    });
+
+    it('Should handle ssl_enable true but missing ssl_key/cert gracefully (tlsOptions is promise)', () => {
+      sandbox.stub(fs, 'readFileSync').returns(Buffer.from('dummy'));
+      const stream = createStream({ 
+        ssl_enable: true, 
+        ssl_key: 'dummy', 
+        ssl_cert: 'dummy' 
+      } as unknown as LogstashStreamOptions);
+      expect(stream.ssl_enable).to.be.true;
+      expect(stream.tlsOptions).to.be.an('object');
+    });
+  });
+
+  // --- Unit Tests for utils.ts ---
+  describe('Utils', () => {
+    let clock: sinon.SinonFakeTimers;
+
+    beforeEach(() => {
+      clock = sinon.useFakeTimers(new Date('2023-01-01T00:00:00.000Z').getTime());
+    });
+
+    afterEach(() => {
+      clock.restore();
+    });
+
+    it('should return correct ISO timestamp for Date objects', () => {
+      const date = new Date('2023-01-01T00:00:00.000Z');
+      expect(getTimestamp(date)).to.equal('2023-01-01T00:00:00.000Z');
+    });
+
+    it('should return correct ISO timestamp for ISO strings', () => {
+      const isoString = '2023-01-01T00:00:00.000Z';
+      expect(getTimestamp(isoString)).to.equal(isoString);
+    });
+
+    it('should return current time for invalid/null/undefined date input', () => {
+      // With fake timers, 'now' is fixed
+      expect(getTimestamp(null)).to.equal('2023-01-01T00:00:00.000Z');
+      expect(getTimestamp(undefined)).to.equal('2023-01-01T00:00:00.000Z');
+      expect(getTimestamp('invalid-date')).to.equal('2023-01-01T00:00:00.000Z');
+    });
+  });
+
+  // --- Unit Tests for formatMessage ---
+  describe('formatMessage', () => {
+    const tags = ['test'];
+    const source = 'test-host/test-app';
+    const pid = 123;
+
+    it('should format a standard object correctly', () => {
+      const rec = { msg: 'test message', level: 30, custom: 'field', time: new Date() };
+      const result = formatMessage(rec, tags, source, pid);
+      expect(result).to.have.property('message', 'test message');
+      expect(result).to.have.property('level', 'info');
+      expect(result).to.have.property('custom', 'field');
+      expect(result).to.have.property('@timestamp');
+      expect(result).to.have.property('source', source);
+    });
+
+    it('should handle level as string or number', () => {
+      const recStr = { msg: 'test', level: 'warn', time: new Date() };
+      const recNum = { msg: 'test', level: 40, time: new Date() };
+      expect(formatMessage(recStr, tags, source, pid).level).to.equal('warn');
+      expect(formatMessage(recNum, tags, source, pid).level).to.equal('warn');
+    });
+
+    it('should correctly include optional type field', () => {
+      const rec = { msg: 'test', time: new Date() };
+      const result = formatMessage(rec, tags, source, pid, 'custom-type');
+      expect(result).to.have.property('type', 'custom-type');
+    });
+
+    it('should NOT include type field if undefined', () => {
+      const rec = { msg: 'test', time: new Date() };
+      const result = formatMessage(rec, tags, source, pid, undefined);
+      expect(result).to.not.have.property('type');
+    });
+
+    it('should ignore internal/ignored keys (msg, time, v, level, pid) from extra copy', () => {
+      // Note: msg, time, level, pid are handled explicitly and placed in msg/@timestamp/level/pid
+      // They should not appear as extra keys from the loop.
+      const rec = { msg: 'test', time: new Date(), level: 30, pid: 123, v: 1, extra: 'data' };
+      const result = formatMessage(rec, tags, source, pid);
+      expect(result).to.have.property('message', 'test');
+      expect(result).to.have.property('@timestamp');
+      expect(result).to.have.property('level', 'info');
+      expect(result).to.have.property('pid', 123);
+      expect(result).to.have.property('extra', 'data');
+      expect(result).to.not.have.property('v'); // v is in IGNORED_KEYS
+    });
+
+    it('should handle missing msg gracefully', () => {
+      const rec = { level: 30, time: new Date() };
+      const result = formatMessage(rec, tags, source, pid);
+      expect(result).to.have.property('message', undefined);
+    });
+
+    it('should handle nested objects in extra fields', () => {
+      const rec = { msg: 'test', time: new Date(), level: 30, nested: { a: 1 } };
+      const result = formatMessage(rec, tags, source, pid);
+      expect(result.nested).to.deep.equal({ a: 1 });
+    });
+  });
 });

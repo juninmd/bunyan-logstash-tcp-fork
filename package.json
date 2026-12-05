@@ -2,12 +2,38 @@
   "name": "your-project",
   "version": "1.0.0",
   "description": "",
-  "main": "src/index.ts",
+  "main": "dist/index.js",
   "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "lint": "biome check src/",
+    "lint:fix": "biome check --write src/",
+    "test": "nyc mocha dist/test/*.js",
+    "coverage": "nyc mocha dist/test/*.js --reporter lcov",
+    "prepare": "yarn run build"
+  },
+  "nyc": {
+    "reporter": ["text", "lcov", "html"],
+    "include": ["src/**/*.ts"],
+    "exclude": ["src/test/**/*.test.ts", "node_modules", "dist"],
+    "all": true,
+    "check-coverage": true,
+    "lines": 80,
+    "branches": 80,
+    "functions": 80,
+    "statements": 80,
+    "extension": [".ts"],
+    "cache": true,
+    "report-dir": "./coverage"
+  },
   "dependencies": {
     "fast-safe-stringify": "^2.1.1"
   },
   "devDependencies": {
+    "chai": "5.1.0",
+    "mocha": "11.0.0",
+    "nyc": "15.0.1",
+    "sinon": "18.0.0",
     "typescript": "7.0.2"
   }
 }

@@ -165,19 +165,17 @@ flowchart LR
 
 ## Develop
  
-Requires Node.js 18+ (\`.nvmrc\` pins 18) and Yarn 1 (\`yarn.lock\` is v1 format).
- 
-### CI/CD Notes
-**GitHub Actions are PROHIBITED.** All continuous integration runs on the central Kubernetes cluster via the orchestrator. The validation badge below refers to this internal, event-driven pipeline.
-
-### Local Workflow
-```bash
-yarn install --frozen-lockfile   # install from yarn.lock; the prepare script also runs the build
-yarn run build                   # compile src/ to dist/ with tsc
-yarn run lint                    # Biome check on src/ (yarn run lint:fix applies fixes)
-yarn run mocha                   # run the compiled tests in dist/test/
-yarn test                        # lint, then mocha under nyc with coverage
-```
+ Requires Node.js 18+ (\`.nvmrc\` pins 18) and Yarn 1 (\`yarn.lock\` is v1 format).
+  
+ ### Local Workflow
+ ```bash
+ yarn install --frozen-lockfile   # install from yarn.lock; the prepare script also runs the build
+ yarn run build                   # compile src/ to dist/ with tsc (generates source maps)
+ yarn run lint                    # Biome check on src/ (yarn run lint:fix applies fixes)
+ yarn run mocha                   # run the compiled tests in dist/test/
+ yarn test                        # lint, then mocha under nyc with coverage
+ yarn coverage                      # generate coverage report (lcov)
+ ```
 
 
 ## Contributing

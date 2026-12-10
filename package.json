@@ -25,6 +25,7 @@
     "report-dir": "./coverage"
   },
   "dependencies": {
+    "CBuffer": "2.2.0",
     "fast-safe-stringify": "^2.1.1"
   },
   "devDependencies": {

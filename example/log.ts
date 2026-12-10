@@ -1,5 +1,5 @@
 import bunyan from 'bunyan';
-import { createStream } from '../src/index';
+import { createStream } from '../src/index.js';
 
 const log = bunyan.createLogger({
   name: 'example',
@@ -14,7 +14,7 @@ const log = bunyan.createLogger({
       stream: createStream({
         host: '127.0.0.1',
         port: 9998
-      }).on('error', console.log)
+      }).on('error', console.error)
     }
   ],
   level: 'debug'

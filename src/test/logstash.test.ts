@@ -5,7 +5,8 @@ import os from 'node:os';
 import tls from 'node:tls';
 import { expect } from 'chai';
 import sinon from 'sinon';
-import { createStream, type LogstashStream, type LogstashStreamOptions } from '../index';
+import { createStream, type LogstashStream, type LogstashStreamOptions } from '../index.js';
+import { formatMessage, getTimestamp } from '../utils.js';
 
 class MockSocket extends EventEmitter {
   public unrefCalled = false;

@@ -1,3 +1,5 @@
+import type tls from 'node:tls';
+
 export interface LogstashStreamOptions {
   /** Log level (trace, debug, info, warn, error, fatal). */
   level?: string;

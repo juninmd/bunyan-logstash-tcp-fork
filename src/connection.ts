@@ -9,17 +9,17 @@ import type { LogstashStreamOptions } from './types.js';
  * @param opts The stream options.
  * @returns The TLS options object or throws an error.
  */
-export async function createTlsOptions(opts: LogstashStreamOptions): Promise<tls.ConnectionOptions> {
+export function createTlsOptions(opts: LogstashStreamOptions): tls.ConnectionOptions {
   try {
-    const key = opts.ssl_key ? await fs.promises.readFile(opts.ssl_key) : undefined;
-    const cert = opts.ssl_cert ? await fs.promises.readFile(opts.ssl_cert) : undefined;
+    const key = opts.ssl_key ? fs.readFileSync(opts.ssl_key) : undefined;
+    const cert = opts.ssl_cert ? fs.readFileSync(opts.ssl_cert) : undefined;
     const passphrase = opts.ssl_passphrase ?? undefined;
     const ca = Array.isArray(opts.ca)
-      ? await Promise.all(opts.ca.map((filePath) => fs.promises.readFile(filePath)))
-      : opts.ca ? [await fs.promises.readFile(opts.ca as string)] : undefined;
+      ? opts.ca.map((filePath) => fs.readFileSync(filePath))
+      : opts.ca ? [fs.readFileSync(opts.ca as string)] : undefined;
     return { key, cert, passphrase, ca };
-  } catch {
-    throw new Error('Failed to load SSL/TLS certificates');
+  } catch (err) {
+    throw new Error(`Failed to load SSL/TLS certificates: ${(err as Error).message}`);
   }
 }
 
@@ -53,12 +53,10 @@ export async function connectTLS(
   host: string,
   tlsOptions: tls.ConnectionOptions
 ): Promise<tls.TLSSocket> {
-  const socket = tls.connect(port, host, tlsOptions);
-  socket.setEncoding('utf-8');
-  socket.setKeepAlive(true, 60000);
-  await new Promise<void>((resolve, reject) => {
-    socket.once('secureConnect', () => resolve());
+  return new Promise<tls.TLSSocket>((resolve, reject) => {
+    const socket = tls.connect(port, host, tlsOptions, () => resolve(socket));
+    socket.setEncoding('utf-8');
+    socket.setKeepAlive(true, 60000);
     socket.once('error', (err) => reject(err));
   });
-  return socket;
 }

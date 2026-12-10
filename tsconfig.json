@@ -7,7 +7,9 @@
     "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
+    "types": ["node", "mocha"],
+    "rootDir": "./src",
     "outDir": "./dist"
   },
-  "include": ["src/**/*.ts", "example/**/*.ts"]
+  "include": ["src/**/*.ts"]
 }

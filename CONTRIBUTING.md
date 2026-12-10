@@ -17,11 +17,13 @@ yarn install --frozen-lockfile
 
 **Scripts:**
 ```bash
-yarn run build        # Compile TypeScript to dist/
+yarn install --frozen-lockfile
+yarn run build        # Compile TypeScript to dist/ with declarations & source maps
 yarn run lint         # Biome check on src/
 yarn run lint:fix     # Biome check with auto-fix
 yarn run mocha        # Run compiled tests in dist/test/
 yarn test             # Lint + coverage (nyc + mocha)
+yarn coverage         # Generate coverage report (lcov)
 ```
 
 ---
@@ -37,7 +39,7 @@ All CI/CD runs on the internal Kubernetes cluster via the central orchestrator (
 | **Lint** | PR opened/updated, push to `main`/`develop` | `biome check src` — strict linting, formatting, import organization |
 | **Type Check** | PR opened/updated, push to `main`/`develop` | `tsc --noEmit` — strict TypeScript compilation |
 | **Test** | PR opened/updated, push to `main`/`develop` | `yarn test` — unit tests with **≥ 80% coverage** (enforced by `nyc`) |
-| **Build** | PR merged to `main` | `yarn run build` — produces `dist/` with declarations & source maps |
+| **Build** | PR merged to `main` | `yarn run build` — produces `dist/` with declarations, source maps & minification |
 | **Security Audit** | Weekly (cluster CronJob) | `yarn audit` + `npm audit` — dependency vulnerability scan |
 | **Publish** | Tag `v*` pushed to `main` | Automated `npm publish` with provenance (via central release pipeline) |
 

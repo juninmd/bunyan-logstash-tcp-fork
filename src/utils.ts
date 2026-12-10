@@ -7,8 +7,9 @@
 export function getTimestamp(time: unknown): string {
   // Use optional chaining and nullish coalescing for modern syntax
   const date = time instanceof Date ? time : typeof time === 'string' ? new Date(time) : undefined;
-  // Nullish coalescing: default to now if date is null/undefined
-  return (date ?? new Date()).toISOString();
+  // Nullish coalescing: default to now if date is null/undefined or invalid
+  const valid = date && !Number.isNaN(date.getTime()) ? date : new Date();
+  return valid.toISOString();
 }
 
 export const levels = new Map<number, string>([

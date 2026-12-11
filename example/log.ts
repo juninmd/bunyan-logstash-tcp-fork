@@ -1,5 +1,5 @@
 import bunyan from 'bunyan';
-import { createStream } from '../src/index.js';
+import { createStream } from '../src/index.ts';
 
 const log = bunyan.createLogger({
   name: 'example',

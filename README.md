@@ -7,8 +7,6 @@
 **A modern, strongly-typed [Bunyan](https://github.com/trentm/node-bunyan) stream for sending logs to Logstash via TCP or TLS/SSL.**<br/>
 While Logstash is unreachable it keeps the newest `cbuffer_size` logs (10 by default), then sends queued logs in batches of up to 16 KB.
 
-[![Validate](https://github.com/juninmd/bunyan-logstash-tcp-fork/actions/workflows/validate.yml/badge.svg)](https://github.com/juninmd/bunyan-logstash-tcp-fork/actions/workflows/validate.yml)
-[![npm version](https://badge.fury.io/js/bunyan-logstash-tcp-fork.svg)](https://badge.fury.io/js/bunyan-logstash-tcp-fork)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 </div>

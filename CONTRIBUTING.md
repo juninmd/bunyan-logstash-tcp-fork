@@ -30,7 +30,14 @@ yarn coverage         # Generate coverage report (lcov)
 
 ## CI/CD Pipeline (Central Orchestrator)
 
-All CI/CD runs on the internal Kubernetes cluster via the central orchestrator (`juninmd/base-actions`). **GitHub Actions workflows are PROHIBITED** in this repository.
+All CI/CD runs on the internal Kubernetes cluster via the central orchestrator (`juninmd/base-actions`). **GitHub Actions workflows are PROHIBITED** in this repository. All periodic work runs on the Kubernetes cluster (CronJobs/Jobs), not via GitHub Actions cron.
+
+### Local Verification (Recommended)
+To verify quality gates locally before pushing or opening a PR:
+- `npm run build` — Compile TypeScript, verify source maps are generated
+- `npm run lint` — Biome linter check (use `npm run lint:fix` to auto-fix)
+- `npm run test` — Run unit tests; `c8` will report coverage against the 80% minimum configured in `package.json`
+- `npm run coverage` — Generate detailed lcov coverage report
 
 ### Pipeline Stages
 
@@ -67,7 +74,7 @@ yarn husky add .husky/pre-commit "yarn run lint && yarn run build"
 
 1.  **Branch from `develop`** (or `main` for hotfixes).
 2.  **Write tests** for new behavior (target ≥ 80% coverage).
-3.  **Run locally**: `yarn test` must pass.
+3.  **Run locally**: `npm run test` must pass (includes lint + coverage).
 4.  **Open PR** against `develop` (or `main` for hotfixes).
 5.  **CI runs automatically** via the central orchestrator.
 6.  **Review required**: At least one approval; CI must be green.

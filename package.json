@@ -10,7 +10,7 @@
     "lint:fix": "biome check --write src/",
     "test": "c8 mocha dist/test/*.js",
     "coverage": "c8 --reporter=lcov mocha dist/test/*.js",
-    "prepare": "yarn run build"
+    "prepare": "echo \"Run build manually with 'npm run build'\""
   },
   "c8": {
     "check-coverage": true,

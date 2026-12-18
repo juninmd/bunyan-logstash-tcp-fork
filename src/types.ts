@@ -39,4 +39,6 @@ export interface LogstashStreamOptions {
   retry_max?: number;
   /** TLS options (configured automatically if ssl_enable is true). */
   tlsOptions?: tls.ConnectionOptions;
+  /** Minimum time (ms) between connection attempts for rate limiting. Defaults to `1000`. */
+  connection_rate_limit_min?: number;
 }

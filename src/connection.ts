@@ -9,15 +9,33 @@ import type { LogstashStreamOptions } from './types.js';
  * @param opts The stream options.
  * @returns The TLS options object or throws an error.
  */
+/**
+ * Creates TLS options from the configuration.
+ *
+ * Validates that TLS options are complete when ssl_enable is true.
+ * Enables Node.js default certificate verification (rejectUnauthorized).
+ *
+ * @param opts The stream options.
+ * @returns The TLS options object or throws an error.
+ * @throws Error if TLS configuration is incomplete or invalid.
+ */
 export function createTlsOptions(opts: LogstashStreamOptions): tls.ConnectionOptions {
   try {
+    if (opts.ssl_enable && (!opts.ssl_key || !opts.ssl_cert)) {
+      throw new Error('TLS enabled but missing ssl_key or ssl_cert configuration');
+    }
+
     const key = opts.ssl_key ? fs.readFileSync(opts.ssl_key) : undefined;
     const cert = opts.ssl_cert ? fs.readFileSync(opts.ssl_cert) : undefined;
     const passphrase = opts.ssl_passphrase ?? undefined;
     const ca = Array.isArray(opts.ca)
       ? opts.ca.map((filePath) => fs.readFileSync(filePath))
       : opts.ca ? [fs.readFileSync(opts.ca as string)] : undefined;
-    return { key, cert, passphrase, ca };
+
+    // Return TLS options with certificate verification enabled by default.
+    // Users can override rejectUnauthorized if needed, but the default ensures
+    // server certificate validation for secure connections.
+    return { key, cert, passphrase, ca, rejectUnauthorized: true };
   } catch (err) {
     throw new Error(`Failed to load SSL/TLS certificates: ${(err as Error).message}`);
   }

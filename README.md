@@ -139,6 +139,7 @@ When calling `createStream(options)`, the following configuration options are av
 | `ssl_cert` | `string` | `''` | File path to the SSL certificate. |
 | `ca` | `string[] \| string` | `''` | File path(s) to the Certificate Authority bundle. |
 | `ssl_passphrase` | `string` | `''` | Passphrase used for the SSL private key, if applicable. |
+| `connection_rate_limit_min` | `number` | `1000` | Minimum time (ms) between connection attempts for rate limiting/DoS protection. |
 
 ## How it works
 
@@ -184,8 +185,15 @@ Open pull requests against `master`. Guidelines are in [AGENTS.md](AGENTS.md).
 
 ## Security
 
+## Security
+
 - Logs are sent in plain text unless `ssl_enable` is `true`.
-- With `ssl_enable`, the connection uses Node's `tls.connect` with the options you pass. No `rejectUnauthorized` override exists in `src/connection.ts`, so Node's default certificate verification applies; use `ca` to point at a private CA bundle.
+- With `ssl_enable`, the connection uses Node's `tls.connect` with certificate verification enabled by default (`rejectUnauthorized: true`).
+- Configure `ssl_key`, `ssl_cert`, and `ca` for TLS connections.
+- Sensitive fields (`password`, `token`, `secret`) are automatically redacted to `[REDACTED]` in log output.
+- `ssl_enable: true` switches the connection to TLS.
+- A `connection_rate_limit_min` option is available to mitigate DoS risk (default: 1000ms).
+- See [SECURITY.md](SECURITY.md) for more details.
 
 ## Known limitations
 

@@ -8,16 +8,17 @@
     "build": "tsc",
     "lint": "biome check src/",
     "lint:fix": "biome check --write src/",
+    "security": "gitleaks dir --redact --no-banner ./src",
     "test": "c8 mocha dist/test/*.js",
     "coverage": "c8 --reporter=lcov mocha dist/test/*.js",
-    "prepare": "yarn run build"
+    "prepare": "yarn run lint && yarn run build"
   },
   "c8": {
     "check-coverage": true,
-    "lines": 80,
-    "branches": 80,
-    "functions": 80,
-    "statements": 80,
+    "lines": 90,
+    "branches": 90,
+    "functions": 90,
+    "statements": 90,
     "exclude": [
       "dist/test/**",
       "node_modules/**"

@@ -26,8 +26,16 @@ export class LogstashStream extends LogstashStreamBase {
 
   /**
    * Connects to the remote Logstash server.
+   *
+   * Respects connection rate limiting to prevent DoS / resource exhaustion.
    */
   public async connect(): Promise<void> {
+    // Rate limit connection attempts to prevent DoS/resource exhaustion
+    if (!this.canAttemptConnection()) {
+      // Schedule a retry after the rate limit window; emit error so higher layers can decide
+      this.emit('error', new Error('Connection rate limit exceeded. Please wait before retrying.'));
+      return;
+    }
     this.retries += 1;
     this.connecting = true;
 

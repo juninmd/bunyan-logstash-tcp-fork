@@ -66,6 +66,10 @@ export class LogstashStreamBase extends EventEmitter {
   public connecting: boolean = false;
   /** Whether the stream has gone permanently silent due to exhausted retries */
   public silent: boolean = false;
+  /** Connection rate limiting: minimum time (ms) between connection attempts */
+  public connection_rate_limit_min: number = 1000;
+  /** Timestamp of last connection attempt */
+  private _lastConnectionAttempt: number = 0;
 
   /**
    * Initializes the stream state from options.
@@ -105,5 +109,29 @@ export class LogstashStreamBase extends EventEmitter {
     this.retry_interval = opts.retry_interval ?? 100;
     this.retry_min = opts.retry_min ?? this.retry_interval ?? 100;
     this.retry_max = opts.retry_max ?? 10000;
+    this.connection_rate_limit_min = opts.connection_rate_limit_min ?? 1000;
+  }
+
+  /**
+   * Checks if enough time has passed since the last connection attempt
+   * to respect the rate limit. Returns true if connection is allowed.
+   * Updates the timestamp if allowed.
+   * @returns true if connection can proceed, false if rate limited.
+   */
+  protected canAttemptConnection(): boolean {
+    const now = Date.now();
+    if (now - this._lastConnectionAttempt < this.connection_rate_limit_min) {
+      return false;
+    }
+    this._lastConnectionAttempt = now;
+    return true;
+  }
+
+  /**
+   * Resets the connection rate limit timer.
+   * Called on successful connection.
+   */
+  protected resetConnectionRateLimit(): void {
+    this._lastConnectionAttempt = 0;
   }
 }
